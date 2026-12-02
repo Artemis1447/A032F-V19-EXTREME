@@ -1,0 +1,12 @@
+diff --git a/META-INF/com/google/android/update-binary b/META-INF/com/google/android/update-binary
+--- a/META-INF/com/google/android/update-binary
++++ b/META-INF/com/google/android/update-binary
+@@ -565,5 +565,7 @@
+ ui_print "Installing...";
+-ash anykernel.sh;
++# Recovery can replace PATH while mounting the Android environment.
++export PATH="$AKHOME/tools:$AKHOME/bin:$PATH";
++"$AKHOME/tools/busybox" ash anykernel.sh;
+ if [ $? != 0 ]; then
+   abort;
+ fi;

@@ -45,6 +45,18 @@ jobs:
           done
           exit "$fail"
 
+      - name: Verify the V19 AnyKernel3 shell patch
+        run: |
+          # The ZIP's update-binary must call the packaged BusyBox shell:
+          # TWRP replaces PATH while mounting the Android environment.
+          ak3="$RUNNER_TEMP/AnyKernel3"
+          git clone -q --depth=1 https://github.com/osm0sis/AnyKernel3 "$ak3"
+          git -C "$ak3" fetch -q --depth=1 origin 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          git -C "$ak3" checkout -q --detach 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          git -C "$ak3" apply "$GITHUB_WORKSPACE/config/v19/anykernel3-recovery.patch"
+          grep -qF '"$AKHOME/tools/busybox" ash anykernel.sh;' \
+            "$ak3/META-INF/com/google/android/update-binary"
+
       - name: Check upstream endpoints are alive
         continue-on-error: true
         run: |

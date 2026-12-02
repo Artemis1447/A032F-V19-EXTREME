@@ -32,9 +32,15 @@ make_anykernel3() {
 				extract_archive "${WORKSPACE}/ak3.zip" "$AK3" ;;
 		esac
 	elif is_true "${A3CORE_V19_EXTREME:-false}"; then
+		local config_dir
+		config_dir=$(dirname "${BASH_SOURCE[0]}")/../config/v19
 		retry 3 git clone -q --depth=1 https://github.com/osm0sis/AnyKernel3 "$AK3"
 		checkout_pinned_commit "$AK3" 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
-		cp "$(dirname "${BASH_SOURCE[0]}")/../config/v19/anykernel.sh" "$AK3/anykernel.sh"
+		cp "${config_dir}/anykernel.sh" "$AK3/anykernel.sh"
+		# TWRP replaces PATH with the mounted Android environment, so `ash`
+		# may not resolve; run the packaged BusyBox shell explicitly instead.
+		git -C "$AK3" apply "${config_dir}/anykernel3-recovery.patch" \
+			|| die "failed to patch the V19 AnyKernel3 recovery shell"
 	else
 		retry 3 git clone -q --depth=1 https://github.com/osm0sis/AnyKernel3 "$AK3" \
 			|| die "failed to clone AnyKernel3"

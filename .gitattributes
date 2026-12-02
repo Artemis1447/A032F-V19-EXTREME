@@ -3,3 +3,5 @@
 patches/*.patch -whitespace
 patches/v18/*.patch -whitespace
 patches/v19/*.patch -whitespace
+# Applied with git apply on Linux CI; keep LF so patch context matches upstream.
+config/v19/anykernel3-recovery.patch text eol=lf

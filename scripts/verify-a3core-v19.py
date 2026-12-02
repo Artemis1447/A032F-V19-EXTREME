@@ -58,6 +58,9 @@ for patch in series:
     expected_blobs[m[2].strip()] = m[1]
 for path, blob in expected_blobs.items():
     require(subprocess.check_output(['git','hash-object',kernel / path], text=True).strip() == blob, 'source differs: ' + path)
+updater = (work / 'AnyKernel3/META-INF/com/google/android/update-binary').read_text()
+require('"$AKHOME/tools/busybox" ash anykernel.sh;' in updater and '\nash anykernel.sh;' not in updater,
+        'AnyKernel3 recovery shell fix is missing')
 stamp = os.environ['BUILD_TIME']
 ak = diag / ('AnyKernel3-V19-' + stamp + '.zip')
 subprocess.run(['zip','-qr','-y',ak,'.'], cwd=work / 'AnyKernel3', check=True)

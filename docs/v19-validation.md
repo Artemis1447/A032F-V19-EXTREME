@@ -47,7 +47,7 @@ Compared with V18, V19 cut the direct eMMC read median by **2.93 ms (2.6%)** and
 - **267/267** stock `pvrsrvkm` CRCs matched; the complete `Module.symvers` matched V17 byte-for-byte. This checks the stock GPU ABI; the pre-existing optional `incrementalfs` symbol-version mismatch remains.
 - A full Boot-only installation in TWRP was verified by SHA-256 readback. Android booted twice with SELinux Enforcing, working SukiSU root, SUSFS extension ABI 2, SurfaceFlinger and Activity Manager available, and `pvrsrvkm` loaded. Recovery, DTBO and vbmeta hashes matched V17.
 - The selected touch driver registered. The alternate Novatek probe still reported its missing firmware-name property; the V18 cleanup warning did not recur in the captured V19 boot. Physical touch input was not independently measured.
-- The AnyKernel3 ZIP was checked against the same raw `Image`. The installed package in the device test was the separately repacked full Boot image, not the ZIP.
+- The AnyKernel3 ZIP was checked against the same raw `Image`. The original upload could not start its shell in TWRP, because the recovery PATH set by `setup_env` did not resolve `ash`; the installer aborted before writing Boot. The corrected `-r2` ZIP calls the packaged BusyBox shell and was installed through TWRP on the reference handset. It reported `Done!`, the repacked Boot partition read back as `f47c3f0e…aa7d`, and Android booted again with SukiSU root.
 
 ## What still limits Settings launch
 
@@ -60,7 +60,10 @@ For the later userspace tuning study, the phone's baseline animation scales were
 | File from the verified run | SHA-256 |
 |---|---|
 | `Image` | `76c4fe051d4c57c6275e82e4bb4840bf4b7a0e6d02a4833ad7f0e8c565a632c7` |
-| `AnyKernel3-V19-20261127T001623Z-45915725325-1.zip` | `c41270d9edabd77db753dc33500efd8b88ea694fe8be7b998050bea4cccfd6aa` |
+| `AnyKernel3-V19-20261127T001623Z-45915725325-1-r2.zip` | `ddbf2aff9653eb60a9069fe253c016c3cbee27993bd078d681f0eeed1fa455b0` |
+| `AnyKernel3-V19-20261127T001623Z-45915725325-1.zip` (superseded: installer cannot launch `ash` in TWRP) | `c41270d9edabd77db753dc33500efd8b88ea694fe8be7b998050bea4cccfd6aa` |
 | `v19-source.tar.gz` | `1372ef17cabb39339c0599f261c189481651ca9bd83592cddf809ae2579e6715` |
+
+The `-r2` ZIP contains the same `Image`, `anykernel.sh` and tooling as the original; only `META-INF/com/google/android/update-binary` differs, by the three-line shell fix.
 
 These digests identify the specified run only. For any later build, use that run's `SHA256SUMS.txt` and `manifest.json`. [Back to the build, installation and rollback guide.](../V19.md)
